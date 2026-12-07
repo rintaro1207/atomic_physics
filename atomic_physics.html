@@ -191,21 +191,35 @@
   }
   .choice.picked { background: linear-gradient(180deg, #ff9b3d, #e2561a); border-color: #ffe2a8; }
   .choice.dim { opacity: .45; filter: saturate(.5); }
+  /* 不正解時：誤答の選択肢はグレーアウト（×が見えるよう opacity は使わず色だけ変える） */
+  .choice.out {
+    background: #4a4d5e; border-color: #6b6e80; color: #a3a5b3;
+    box-shadow: 0 4px 0 #2a2c38;
+  }
+  .choice.out .key { background: #8a8c99; color: #3a3c48; box-shadow: 0 2px 0 #55576a; }
+  /* 不正解時：正答の選択肢を赤い枠で囲む */
   .choice.answer {
-    border-color: var(--gold);
-    background: linear-gradient(180deg, #2a3aa6, #18237a);
+    border: 3px solid #ff2d45;
+    background: linear-gradient(180deg, #ffffff, #ffe9ec);
+    color: #8a0016;
     animation: answerGlow .7s ease-in-out infinite alternate;
     z-index: 2;
   }
   .choice.answer::after {
-    content: ""; position: absolute; inset: -7px; border-radius: 18px;
-    border: 4px solid var(--gold);
+    content: ""; position: absolute; inset: -8px; border-radius: 20px;
+    border: 5px solid #ff2d45;
     animation: frameIn .45s cubic-bezier(.2,1.6,.4,1) both, framePulse .7s .45s ease-in-out infinite alternate;
     pointer-events: none;
   }
-  @keyframes answerGlow { from { box-shadow: 0 0 6px rgba(255,211,77,.5); } to { box-shadow: 0 0 22px rgba(255,211,77,1); } }
+  .choice.answer::before {
+    content: "正答"; position: absolute; right: -4px; top: -14px; z-index: 3;
+    padding: 1px 10px; border-radius: 999px; font-size: 13px; font-weight: 900; color: #fff;
+    background: #ff2d45; box-shadow: 0 2px 6px rgba(0,0,0,.35);
+    animation: frameIn .45s cubic-bezier(.2,1.6,.4,1) both;
+  }
+  @keyframes answerGlow { from { box-shadow: 0 0 8px rgba(255,45,69,.55); } to { box-shadow: 0 0 26px rgba(255,45,69,1); } }
   @keyframes frameIn { from { transform: scale(1.25); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-  @keyframes framePulse { from { border-color: var(--gold); } to { border-color: #fff6c9; } }
+  @keyframes framePulse { from { border-color: #ff2d45; } to { border-color: #ff8a98; } }
 
   .mark {
     position: absolute; left: 50%; top: 50%; width: 96px; height: 96px;
@@ -1340,7 +1354,7 @@ const formatText = t => t.split(/(\$[^$]*\$)/).map(part =>
 const STORE_KEY = 'atomic80.records.v1';
 const QUIZ_SIZE = 20;
 const CORRECT_MS = 3000;
-const WRONG_MS = 5000;
+const WRONG_MS = 7000;
 const ADMIN_HOLD_MS = 10000;
 
 /* ---------------- 回答記録 ----------------
@@ -1517,8 +1531,12 @@ function answer(btn, ok) {
   if (ok) quiz.score++;
 
   const all = [...document.querySelectorAll('.choice')];
-  all.forEach(b => { b.disabled = true; if (b !== btn) b.classList.add('dim'); });
-  btn.classList.add('picked');
+  all.forEach(b => {
+    b.disabled = true;
+    if (ok) { if (b !== btn) b.classList.add('dim'); }
+    else if (b.dataset.ok === '0') b.classList.add('out');   // 誤答の選択肢（タップしたものを含む）をグレーアウト
+  });
+  if (ok) btn.classList.add('picked');
   btn.insertAdjacentHTML('beforeend', ok ? SVG_OK : SVG_NG);
 
   const v = $('verdict');
@@ -1527,7 +1545,7 @@ function answer(btn, ok) {
 
   if (!ok) {
     const right = all.find(b => b.dataset.ok === '1');
-    setTimeout(() => { right.classList.remove('dim'); right.classList.add('answer'); }, 450);
+    setTimeout(() => right.classList.add('answer'), 450);
   }
   $('bar').style.width = ((quiz.idx + 1) / quiz.list.length * 100) + '%';
 
