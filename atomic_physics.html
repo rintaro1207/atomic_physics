@@ -7,6 +7,29 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>高校物理 原子分野 80問チャレンジ</title>
 <style>
+  /* 英文字: Latin Modern Math（GUST Font License, fonts/GUST-FONT-LICENSE.txt）
+     使用する文字だけに絞ったサブセット。
+     LMMath        … 全体の英文字（A–Z, a–z）にだけ適用
+     LMMathFormula … 数式（.m）用。英字・イタリック文字に加えて数字・記号も Latin Modern Math で表示 */
+  @font-face {
+    font-family: "LMMath";
+    src: url("fonts/lmmath-subset.woff2") format("woff2");
+    unicode-range: U+0041-005A, U+0061-007A, U+1D434-1D467, U+210E, U+1D6E2-1D71B, U+2032;
+    font-display: swap;
+    font-weight: 100 900;   /* 太字の疑似合成（字形のつぶれ）を防ぐ */
+    size-adjust: 112%;
+  }
+  @font-face {
+    font-family: "LMMathFormula";
+    src: url("fonts/lmmath-subset.woff2") format("woff2");
+    unicode-range: U+0020, U+0028-0029, U+002B, U+002E-0039, U+003D, U+0041-005A, U+0061-007A,
+                   U+1D434-1D467, U+210E, U+1D6E2-1D71B, U+2032, U+2212;
+    font-display: swap;
+    font-weight: 100 900;
+    size-adjust: 112%;
+  }
+  .m { font-family: "LMMathFormula", "Hiragino Sans", "Noto Sans JP", sans-serif; white-space: nowrap; }
+  .m sub, .m sup { font-size: .68em; line-height: 0; }
   :root {
     --bg1: #0b1033;
     --bg2: #1b1f5e;
@@ -25,7 +48,7 @@
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; height: 100%; }
   body {
-    font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif;
+    font-family: "LMMath", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif;
     color: var(--text);
     background: radial-gradient(ellipse at 50% -10%, #3b2f9e 0%, var(--bg2) 35%, var(--bg1) 75%) fixed;
     overflow: hidden;
@@ -437,7 +460,7 @@ const QUESTIONS = /*QUESTIONS_START*/[
  },
  {
   "id": 4,
-  "text": "粒子の質量 m に対する電気量の大きさ e の比 e/m を何というか。",
+  "text": "粒子の質量 $m$ に対する電気量の大きさ $e$ の比 $e/m$ を何というか。",
   "image": "",
   "answer": "比電荷",
   "wrong": [
@@ -448,13 +471,13 @@ const QUESTIONS = /*QUESTIONS_START*/[
  },
  {
   "id": 5,
-  "text": "次の図のように、電場 E と磁束密度 B の磁場を加えたところ、電子は直進した。このときの電子の速さ v はどのように表されるか。",
+  "text": "次の図のように、電場 $E$ と磁束密度 $B$ の磁場を加えたところ、電子は直進した。このときの電子の速さ $v$ はどのように表されるか。",
   "image": "fig03.png",
-  "answer": "E/B",
+  "answer": "$E/B$",
   "wrong": [
-   "B/E",
-   "EB",
-   "E/B²"
+   "$B/E$",
+   "$EB$",
+   "$E/B²$"
   ]
  },
  {
@@ -470,7 +493,7 @@ const QUESTIONS = /*QUESTIONS_START*/[
  },
  {
   "id": 7,
-  "text": "電気素量 e の値として正しいものはどれか。",
+  "text": "電気素量 $e$ の値として正しいものはどれか。",
   "image": "",
   "answer": "1.60×10⁻¹⁹ C",
   "wrong": [
@@ -492,7 +515,7 @@ const QUESTIONS = /*QUESTIONS_START*/[
  },
  {
   "id": 9,
-  "text": "次の式は光子1個のエネルギーを表している。式中の h を何というか。",
+  "text": "次の式は光子1個のエネルギーを表している。式中の $h$ を何というか。",
   "image": "fig34.png",
   "answer": "プランク定数",
   "wrong": [
@@ -514,7 +537,7 @@ const QUESTIONS = /*QUESTIONS_START*/[
  },
  {
   "id": 11,
-  "text": "次の図は、金属に当てる光の振動数と、飛び出す光電子の運動エネルギーの最大値 K₀ の関係である。グラフが横軸と交わる振動数 ν₀ を何というか。",
+  "text": "次の図は、金属に当てる光の振動数と、飛び出す光電子の運動エネルギーの最大値 $K₀$ の関係である。グラフが横軸と交わる振動数 $ν₀$ を何というか。",
   "image": "fig05.png",
   "answer": "限界振動数",
   "wrong": [
@@ -547,7 +570,7 @@ const QUESTIONS = /*QUESTIONS_START*/[
  },
  {
   "id": 14,
-  "text": "次の式は光電効果を表す関係式である。式中の K₀ は何を表すか。",
+  "text": "次の式は光電効果を表す関係式である。式中の $K₀$ は何を表すか。",
   "image": "fig38.png",
   "answer": "光電子の運動エネルギーの最大値",
   "wrong": [
@@ -558,18 +581,18 @@ const QUESTIONS = /*QUESTIONS_START*/[
  },
  {
   "id": 15,
-  "text": "仕事関数 W の金属の限界振動数 ν₀ はどのように表されるか。h はプランク定数とする。",
+  "text": "仕事関数 $W$ の金属の限界振動数 $ν₀$ はどのように表されるか。$h$ はプランク定数とする。",
   "image": "",
-  "answer": "W/h",
+  "answer": "$W/h$",
   "wrong": [
-   "hW",
-   "h/W",
-   "W−h"
+   "$hW$",
+   "$h/W$",
+   "$W−h$"
   ]
  },
  {
   "id": 16,
-  "text": "次の図は光電管の陽極の電位と光電流の関係である。破線は、振動数を変えずに光を強くした場合である。このとき阻止電圧 V₀ はどうなるか。",
+  "text": "次の図は光電管の陽極の電位と光電流の関係である。破線は、振動数を変えずに光を強くした場合である。このとき阻止電圧 $V₀$ はどうなるか。",
   "image": "fig06.png",
   "answer": "変わらない",
   "wrong": [
@@ -580,13 +603,13 @@ const QUESTIONS = /*QUESTIONS_START*/[
  },
  {
   "id": 17,
-  "text": "阻止電圧 V₀ と光電子の運動エネルギーの最大値 K₀ の関係として正しいものはどれか。e は電気素量とする。",
+  "text": "阻止電圧 $V₀$ と光電子の運動エネルギーの最大値 $K₀$ の関係として正しいものはどれか。$e$ は電気素量とする。",
   "image": "",
-  "answer": "K₀ = eV₀",
+  "answer": "$K₀ = eV₀$",
   "wrong": [
-   "K₀ = V₀/e",
-   "K₀ = e/V₀",
-   "K₀ = eV₀²"
+   "$K₀ = V₀/e$",
+   "$K₀ = e/V₀$",
+   "$K₀ = eV₀²$"
   ]
  },
  {
@@ -635,7 +658,7 @@ const QUESTIONS = /*QUESTIONS_START*/[
  },
  {
   "id": 22,
-  "text": "次の図はモリブデンのX線スペクトルである。X線管の加速電圧 V を大きくすると、連続X線の最短波長はどうなるか。",
+  "text": "次の図はモリブデンのX線スペクトルである。X線管の加速電圧 $V$ を大きくすると、連続X線の最短波長はどうなるか。",
   "image": "fig07.png",
   "answer": "短くなる",
   "wrong": [
@@ -657,13 +680,13 @@ const QUESTIONS = /*QUESTIONS_START*/[
  },
  {
   "id": 24,
-  "text": "X線管の加速電圧を V としたとき、連続X線の最短波長 λ₀ はどのように表されるか。h はプランク定数、c は光の速さ、e は電気素量とする。",
+  "text": "X線管の加速電圧を $V$ としたとき、連続X線の最短波長 $λ₀$ はどのように表されるか。$h$ はプランク定数、$c$ は光の速さ、$e$ は電気素量とする。",
   "image": "",
-  "answer": "λ₀ = hc/(eV)",
+  "answer": "$λ₀ = hc/(eV)$",
   "wrong": [
-   "λ₀ = eV/(hc)",
-   "λ₀ = hV/(ec)",
-   "λ₀ = ec/(hV)"
+   "$λ₀ = eV/(hc)$",
+   "$λ₀ = hV/(ec)$",
+   "$λ₀ = ec/(hV)$"
   ]
  },
  {
@@ -679,18 +702,18 @@ const QUESTIONS = /*QUESTIONS_START*/[
  },
  {
   "id": 26,
-  "text": "次の図のように、間隔 d の平行な原子の面にX線が角 θ で入射する。隣りあう2つの面で反射されたX線の道のりの差はいくらか。",
+  "text": "次の図のように、間隔 $d$ の平行な原子の面にX線が角 $θ$ で入射する。隣りあう2つの面で反射されたX線の道のりの差はいくらか。",
   "image": "fig09.png",
-  "answer": "2d sinθ",
+  "answer": "$2d$ sin$θ$",
   "wrong": [
-   "d sinθ",
-   "2d cosθ",
-   "d cosθ"
+   "$d$ sin$θ$",
+   "$2d$ cos$θ$",
+   "$d$ cos$θ$"
   ]
  },
  {
   "id": 27,
-  "text": "次の式（n = 1，2，3，…）を何というか。",
+  "text": "次の式（$n = 1$，$2$，$3$，…）を何というか。",
   "image": "fig37.png",
   "answer": "ブラッグの条件",
   "wrong": [
@@ -701,7 +724,7 @@ const QUESTIONS = /*QUESTIONS_START*/[
  },
  {
   "id": 28,
-  "text": "次の図は、物質に当てたX線（入射X線）と、散乱角 θ の方向に散乱されたX線のスペクトルである。もとの波長より長い波長 λ′ のX線が含まれる現象を何というか。",
+  "text": "次の図は、物質に当てたX線（入射X線）と、散乱角 $θ$ の方向に散乱されたX線のスペクトルである。もとの波長より長い波長 $λ′$ のX線が含まれる現象を何というか。",
   "image": "fig10.png",
   "answer": "コンプトン効果",
   "wrong": [
@@ -723,7 +746,7 @@ const QUESTIONS = /*QUESTIONS_START*/[
  },
  {
   "id": 30,
-  "text": "コンプトン効果で、散乱角 θ が大きいほど、入射X線と散乱X線の波長の差 λ′−λ はどうなるか。",
+  "text": "コンプトン効果で、散乱角 $θ$ が大きいほど、入射X線と散乱X線の波長の差 $λ′−λ$ はどうなるか。",
   "image": "",
   "answer": "大きくなる",
   "wrong": [
@@ -734,13 +757,13 @@ const QUESTIONS = /*QUESTIONS_START*/[
  },
  {
   "id": 31,
-  "text": "波長 λ の光子がもつ運動量の大きさはどのように表されるか。h はプランク定数とする。",
+  "text": "波長 $λ$ の光子がもつ運動量の大きさはどのように表されるか。$h$ はプランク定数とする。",
   "image": "",
-  "answer": "h/λ",
+  "answer": "$h/λ$",
   "wrong": [
-   "hλ",
-   "λ/h",
-   "hc/λ"
+   "$hλ$",
+   "$λ/h$",
+   "$hc/λ$"
   ]
  },
  {
@@ -855,7 +878,7 @@ const QUESTIONS = /*QUESTIONS_START*/[
  },
  {
   "id": 42,
-  "text": "次の式は水素原子のスペクトルの波長を表している。式中の R を何というか。",
+  "text": "次の式は水素原子のスペクトルの波長を表している。式中の $R$ を何というか。",
   "image": "fig18.png",
   "answer": "リュードベリ定数",
   "wrong": [
@@ -899,7 +922,7 @@ const QUESTIONS = /*QUESTIONS_START*/[
  },
  {
   "id": 46,
-  "text": "次の式はボーアの量子条件を表している。式中の n を何というか。",
+  "text": "次の式はボーアの量子条件を表している。式中の $n$ を何というか。",
   "image": "fig20.png",
   "answer": "量子数",
   "wrong": [
@@ -910,18 +933,18 @@ const QUESTIONS = /*QUESTIONS_START*/[
  },
  {
   "id": 47,
-  "text": "電子がエネルギー準位 E から、それより低いエネルギー準位 E′ に移るとき、放出される光子の振動数 ν はどのように表されるか。h はプランク定数とする。",
+  "text": "電子がエネルギー準位 $E$ から、それより低いエネルギー準位 $E′$ に移るとき、放出される光子の振動数 $ν$ はどのように表されるか。$h$ はプランク定数とする。",
   "image": "",
-  "answer": "(E−E′)/h",
+  "answer": "$(E−E′)/h$",
   "wrong": [
-   "h(E−E′)",
-   "(E+E′)/h",
-   "h/(E−E′)"
+   "$h(E−E′)$",
+   "$(E+E′)/h$",
+   "$h/(E−E′)$"
   ]
  },
  {
   "id": 48,
-  "text": "次の式はボーアの理論による水素原子の軌道半径とエネルギー準位である。n = 1 のエネルギーが最も低い状態を何というか。",
+  "text": "次の式はボーアの理論による水素原子の軌道半径とエネルギー準位である。$n = 1$ のエネルギーが最も低い状態を何というか。",
   "image": "fig21.png",
   "answer": "基底状態",
   "wrong": [
@@ -943,7 +966,7 @@ const QUESTIONS = /*QUESTIONS_START*/[
  },
  {
   "id": 50,
-  "text": "次の図は水素原子のエネルギー準位とスペクトル系列である。電子が外側の軌道から n = 3 の軌道へ移るときに放射されるスペクトル系列はどれか。",
+  "text": "次の図は水素原子のエネルギー準位とスペクトル系列である。電子が外側の軌道から $n = 3$ の軌道へ移るときに放射されるスペクトル系列はどれか。",
   "image": "fig22.png",
   "answer": "パッシェン系列",
   "wrong": [
@@ -1075,7 +1098,7 @@ const QUESTIONS = /*QUESTIONS_START*/[
  },
  {
   "id": 62,
-  "text": "次の図は、放射性原子核 ²²⁶Ra の残留率と時間の関係である。時間 4T が経過したときの残留率はいくらか。",
+  "text": "次の図は、放射性原子核 ²²⁶Ra の残留率と時間の関係である。時間 $4T$ が経過したときの残留率はいくらか。",
   "image": "fig27.png",
   "answer": "1/16",
   "wrong": [
@@ -1086,7 +1109,7 @@ const QUESTIONS = /*QUESTIONS_START*/[
  },
  {
   "id": 63,
-  "text": "次の式は放射性原子核の残留率を表している。式中の T を何というか。",
+  "text": "次の式は放射性原子核の残留率を表している。式中の $T$ を何というか。",
   "image": "fig28.png",
   "answer": "半減期",
   "wrong": [
@@ -1285,6 +1308,35 @@ const QUESTIONS = /*QUESTIONS_START*/[
 ]/*QUESTIONS_END*/;
 
 const IMAGE_DIR = 'images/';
+
+/* 物理量の斜体表示
+   CSV では物理量を $…$ で囲む（例: 電気素量 $e$、$K$₀ = $eV$₀）。
+   囲まれた英字・ギリシャ文字を Unicode の数式用イタリック文字に置き換え、
+   Latin Modern Math のイタリック字形で表示する。単位や元素記号は囲まない（立体のまま）。 */
+function mathItalic(ch) {
+  const c = ch.codePointAt(0);
+  if (ch === 'h') return '\u210E';                                            // ℎ（プランク定数）
+  if (c >= 0x41 && c <= 0x5A) return String.fromCodePoint(0x1D434 + c - 0x41); // A–Z
+  if (c >= 0x61 && c <= 0x7A) return String.fromCodePoint(0x1D44E + c - 0x61); // a–z
+  if (c >= 0x3B1 && c <= 0x3C9) return String.fromCodePoint(0x1D6FC + c - 0x3B1); // α–ω
+  if (c >= 0x391 && c <= 0x3A9) return String.fromCodePoint(0x1D6E2 + c - 0x391); // Α–Ω
+  return ch;
+}
+const SUB = '₀₁₂₃₄₅₆₇₈₉', SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+const esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function formulaHTML(m) {
+  return Array.from(m, ch => {
+    const i = SUB.indexOf(ch), j = SUP.indexOf(ch);
+    if (i >= 0) return `<sub>${i}</sub>`;
+    if (j >= 0) return `<sup>${j}</sup>`;
+    return esc(mathItalic(ch));
+  }).join('').replace(/ = /g, '\u2009=\u2009').replace(/([^ ])([−+])/g, '$1\u2009$2\u2009');
+}
+// 問題文・選択肢を HTML に変換（$…$ の部分を数式として表示）
+const formatText = t => t.split(/(\$[^$]*\$)/).map(part =>
+  part.length > 1 && part[0] === '$' && part.endsWith('$')
+    ? `<span class="m">${formulaHTML(part.slice(1, -1))}</span>`
+    : esc(part)).join('');
 const STORE_KEY = 'atomic80.records.v1';
 const QUIZ_SIZE = 20;
 const CORRECT_MS = 3000;
@@ -1427,7 +1479,7 @@ function renderQuestion() {
   $('counter').innerHTML = `${pad2(quiz.idx + 1)}<span>/${pad2(total)}</span>`;
   $('qlabel').textContent = 'Q.' + pad2(quiz.idx + 1);
   const v = $('verdict'); v.className = 'verdict'; v.textContent = '';
-  $('qtext').textContent = q.text;
+  $('qtext').innerHTML = formatText(q.text);
 
   const wrap = $('qimgWrap'), img = $('qimg');
   if (q.image) { img.src = IMAGE_DIR + q.image; wrap.hidden = false; }
@@ -1444,7 +1496,7 @@ function renderQuestion() {
     b.className = 'choice';
     b.dataset.ok = o.ok ? '1' : '0';
     b.innerHTML = `<span class="key">${'ABCD'[i]}</span><span class="ctext"></span>`;
-    b.querySelector('.ctext').textContent = o.t;
+    b.querySelector('.ctext').innerHTML = formatText(o.t);
     b.addEventListener('click', () => answer(b, o.ok));
     box.appendChild(b);
   });
