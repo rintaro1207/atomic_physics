@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1033">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>高校物理 原子分野 80問チャレンジ</title>
+<style>
+  :root {
+    --bg1: #0b1033;
+    --bg2: #1b1f5e;
+    --gold: #ffd34d;
+    --gold2: #f5a623;
+    --cyan: #3fd0ff;
+    --panel: #1d2a7a;
+    --panel2: #2c3ca8;
+    --text: #f4f6ff;
+    --muted: #a9b2e6;
+    --ok: #ff3b4f;     /* ○ is red, as on Japanese quiz shows */
+    --ng: #2f7bff;     /* × is blue */
+    --safe-b: env(safe-area-inset-bottom, 0px);
+    --safe-t: env(safe-area-inset-top, 0px);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif;
+    color: var(--text);
+    background: radial-gradient(ellipse at 50% -10%, #3b2f9e 0%, var(--bg2) 35%, var(--bg1) 75%) fixed;
+    overflow: hidden;
+    -webkit-user-select: none; user-select: none;
+    -webkit-touch-callout: none;
+    touch-action: manipulation;
+  }
+  button { font: inherit; color: inherit; border: none; background: none; cursor: pointer; }
+
+  .screen {
+    position: fixed; inset: 0;
+    display: none; flex-direction: column;
+    padding: calc(12px + var(--safe-t)) 16px calc(12px + var(--safe-b));
+    max-width: 560px; margin: 0 auto;
+  }
+  .screen.active { display: flex; }
+
+  /* ---------- spotlight decoration ---------- */
+  .beams { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: -1; }
+  .beams::before, .beams::after {
+    content: ""; position: absolute; top: -20%; width: 60%; height: 140%;
+    background: linear-gradient(180deg, rgba(120,170,255,.16), rgba(120,170,255,0) 70%);
+    filter: blur(6px);
+    animation: sweep 9s ease-in-out infinite alternate;
+  }
+  .beams::before { left: -10%; transform-origin: top left; transform: rotate(-18deg); }
+  .beams::after  { right: -10%; transform-origin: top right; transform: rotate(18deg); animation-delay: -4.5s; }
+  @keyframes sweep { from { opacity: .5; } to { opacity: 1; } }
+
+  /* ---------- opening ---------- */
+  #opening { justify-content: flex-start; }
+  .logo {
+    height: 25vh; min-height: 170px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; position: relative;
+  }
+  .logo svg.atom { position: absolute; width: min(64vw, 260px); height: auto; opacity: .3; animation: spin 40s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .logo .sub {
+    position: relative; font-weight: 800; letter-spacing: .25em; font-size: clamp(15px, 4.4vw, 20px);
+    color: var(--cyan); text-shadow: 0 0 12px rgba(63,208,255,.6);
+  }
+  .logo .main {
+    position: relative; margin: 4px 0 2px; font-weight: 900; line-height: 1.05;
+    font-size: clamp(38px, 12vw, 58px); letter-spacing: .04em;
+    background: linear-gradient(180deg, #fff6c9 0%, var(--gold) 45%, var(--gold2) 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 3px 0 #7a3c00) drop-shadow(0 0 14px rgba(255,200,60,.45));
+  }
+  .logo .main small { font-size: .52em; }
+  .logo .tag {
+    position: relative; display: inline-block; margin-top: 6px; padding: 3px 14px; border-radius: 999px;
+    background: linear-gradient(90deg, #e8344e, #ff7a3d); font-weight: 800; font-size: clamp(13px, 3.8vw, 16px);
+    letter-spacing: .15em; box-shadow: 0 2px 0 #7d1022;
+  }
+  .stats { text-align: center; color: var(--muted); font-size: 13px; margin: 10px 0 14px; }
+  .stats b { color: var(--text); font-size: 15px; }
+  .menu { display: flex; flex-direction: column; gap: 14px; flex: 1; justify-content: flex-start; }
+  .menu-btn {
+    position: relative; overflow: hidden;
+    display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-radius: 18px; text-align: left;
+    background: linear-gradient(180deg, var(--panel2), var(--panel));
+    border: 2px solid rgba(255,211,77,.75);
+    box-shadow: 0 5px 0 #0a1250, 0 0 18px rgba(63,208,255,.25) inset;
+    transition: transform .08s;
+  }
+  .menu-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #0a1250, 0 0 18px rgba(63,208,255,.25) inset; }
+  .menu-btn .ico {
+    flex: none; width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center;
+    font-size: 24px; font-weight: 900; color: #3a2400;
+    background: linear-gradient(180deg, #fff1a8, var(--gold) 55%, var(--gold2));
+    box-shadow: 0 3px 0 #8a5200;
+  }
+  .menu-btn .lbl { font-size: 21px; font-weight: 900; letter-spacing: .04em; }
+  .menu-btn .desc { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+  .menu-btn.locked { filter: grayscale(1) brightness(.6); border-color: #777; }
+  .menu-btn .lock { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-size: 22px; display: none; }
+  .menu-btn.locked .lock { display: block; }
+  .menu-btn .hold { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: var(--cyan); opacity: .7; }
+
+  /* ---------- quiz ---------- */
+  #quiz { gap: 10px; }
+  .topbar { display: flex; align-items: center; gap: 10px; flex: none; }
+  .progress {
+    flex: 1; height: 14px; border-radius: 999px; overflow: hidden;
+    background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.25);
+  }
+  .progress > div {
+    height: 100%; width: 0;
+    background: linear-gradient(90deg, var(--cyan), #8a7dff, var(--gold));
+    box-shadow: 0 0 10px rgba(63,208,255,.8);
+    transition: width .5s ease;
+  }
+  .counter {
+    flex: none; font-weight: 900; font-size: 20px; letter-spacing: .04em; font-variant-numeric: tabular-nums;
+    color: var(--gold); text-shadow: 0 0 8px rgba(255,211,77,.6);
+  }
+  .counter span { color: var(--muted); font-size: 14px; }
+
+  .qcard {
+    flex: 1 1 auto; min-height: 0; overflow-y: auto;
+    border-radius: 18px; padding: 14px 16px 16px;
+    background: linear-gradient(180deg, rgba(255,255,255,.98), rgba(234,239,255,.98));
+    color: #141a46;
+    border: 3px solid var(--gold);
+    box-shadow: 0 0 0 4px rgba(27,31,94,.9), 0 0 24px rgba(255,211,77,.35);
+    position: relative;
+    display: flex; flex-direction: column;
+  }
+  .qinner { margin: auto 0; }
+  .qlabel {
+    display: inline-block; font-weight: 900; font-size: 14px; letter-spacing: .08em;
+    color: #fff; background: linear-gradient(90deg, #e8344e, #ff7a3d); padding: 2px 12px; border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .qtext { font-size: clamp(16px, 4.6vw, 19px); font-weight: 700; line-height: 1.6; margin: 0; }
+  .qimg-wrap { margin-top: 10px; text-align: center; position: relative; }
+  .qimg-wrap img {
+    max-width: 100%; max-height: 30vh; object-fit: contain; border-radius: 8px;
+    background: #fff; border: 1px solid #d6dcf5; cursor: zoom-in;
+  }
+  .qimg-wrap .zoomhint { display: block; font-size: 11px; color: #6a73a8; margin-top: 2px; }
+
+  .choices { flex: none; display: flex; flex-direction: column; gap: 9px; }
+  .choice {
+    position: relative; display: flex; align-items: center; gap: 12px;
+    min-height: 54px; padding: 8px 14px 8px 8px; border-radius: 14px; text-align: left;
+    background: linear-gradient(180deg, #2a3aa6, #18237a);
+    border: 2px solid #6f86ff;
+    box-shadow: 0 4px 0 #0a1250;
+    font-size: clamp(14px, 4.1vw, 17px); font-weight: 700; line-height: 1.35;
+    transition: transform .08s, filter .3s, opacity .3s;
+  }
+  .choice:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #0a1250; }
+  .choice .key {
+    flex: none; width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center;
+    font-weight: 900; font-size: 20px; color: #3a2400;
+    background: linear-gradient(180deg, #fff1a8, var(--gold) 55%, var(--gold2));
+    box-shadow: 0 2px 0 #8a5200;
+  }
+  .choice.picked { background: linear-gradient(180deg, #ff9b3d, #e2561a); border-color: #ffe2a8; }
+  .choice.dim { opacity: .45; filter: saturate(.5); }
+  .choice.answer {
+    border-color: var(--gold);
+    background: linear-gradient(180deg, #2a3aa6, #18237a);
+    animation: answerGlow .7s ease-in-out infinite alternate;
+    z-index: 2;
+  }
+  .choice.answer::after {
+    content: ""; position: absolute; inset: -7px; border-radius: 18px;
+    border: 4px solid var(--gold);
+    animation: frameIn .45s cubic-bezier(.2,1.6,.4,1) both, framePulse .7s .45s ease-in-out infinite alternate;
+    pointer-events: none;
+  }
+  @keyframes answerGlow { from { box-shadow: 0 0 6px rgba(255,211,77,.5); } to { box-shadow: 0 0 22px rgba(255,211,77,1); } }
+  @keyframes frameIn { from { transform: scale(1.25); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  @keyframes framePulse { from { border-color: var(--gold); } to { border-color: #fff6c9; } }
+
+  .mark {
+    position: absolute; left: 50%; top: 50%; width: 96px; height: 96px;
+    transform: translate(-50%, -50%); pointer-events: none; z-index: 3; overflow: visible;
+    filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 3px 6px rgba(0,0,0,.45));
+  }
+  .mark path, .mark circle { fill: none; stroke-linecap: round; }
+  .mark.ok circle { stroke: var(--ok); stroke-width: 15; stroke-dasharray: 232; stroke-dashoffset: 232; animation: draw .45s ease-out forwards, pop 3s ease-in-out; transform-origin: 50px 50px; }
+  .mark.ng path { stroke: var(--ng); stroke-width: 15; stroke-dasharray: 100; stroke-dashoffset: 100; }
+  .mark.ng path:nth-of-type(1) { animation: draw .22s ease-out forwards; }
+  .mark.ng path:nth-of-type(2) { animation: draw .22s .2s ease-out forwards; }
+  .mark.ng { animation: shake .45s .4s; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @keyframes pop { 0% { transform: scale(.6); } 15% { transform: scale(1.12); } 25%, 100% { transform: scale(1); } }
+  @keyframes shake { 0%,100% { transform: translate(-50%,-50%); } 25% { transform: translate(-56%,-50%); } 75% { transform: translate(-44%,-50%); } }
+
+  .qhead { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .verdict {
+    font-weight: 900; font-size: 18px; padding: 2px 12px; border-radius: 999px;
+    color: #fff; opacity: 0; transform: scale(.6);
+  }
+  .verdict.show { animation: vin .3s forwards; }
+  .verdict.ok { background: var(--ok); }
+  .verdict.ng { background: var(--ng); }
+  @keyframes vin { to { opacity: 1; transform: scale(1); } }
+
+  .quit {
+    flex: none; align-self: center; margin-top: 2px; padding: 9px 26px; border-radius: 999px;
+    font-size: 14px; font-weight: 700; color: var(--muted);
+    border: 1px solid rgba(169,178,230,.5); background: rgba(255,255,255,.06);
+  }
+  .quit:active { background: rgba(255,255,255,.15); }
+
+  /* ---------- result ---------- */
+  #result { align-items: stretch; justify-content: center; gap: 16px; }
+  .rtitle {
+    text-align: center; font-weight: 900; font-size: clamp(30px, 9vw, 40px); letter-spacing: .1em;
+    background: linear-gradient(180deg, #fff6c9, var(--gold) 50%, var(--gold2));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 3px 0 #7a3c00);
+  }
+  .rcard {
+    border-radius: 18px; padding: 16px 18px; text-align: center;
+    background: linear-gradient(180deg, var(--panel2), var(--panel));
+    border: 2px solid rgba(255,211,77,.75); box-shadow: 0 5px 0 #0a1250;
+  }
+  .rcard h2 { margin: 0 0 8px; font-size: 16px; letter-spacing: .08em; color: var(--cyan); }
+  .rrow { display: flex; justify-content: center; align-items: baseline; gap: 22px; }
+  .rnum { font-size: clamp(34px, 11vw, 46px); font-weight: 900; font-variant-numeric: tabular-nums; }
+  .rnum small { font-size: .5em; color: var(--muted); }
+  .rpct { font-size: clamp(26px, 8vw, 34px); font-weight: 900; color: var(--gold); font-variant-numeric: tabular-nums; }
+  .rcap { display: block; font-size: 12px; color: var(--muted); font-weight: 400; }
+  .rmsg { text-align: center; font-size: 15px; font-weight: 700; min-height: 1.5em; }
+  .homebtn {
+    margin-top: 6px; padding: 16px; border-radius: 16px; font-size: 18px; font-weight: 900; letter-spacing: .05em;
+    color: #3a2400; background: linear-gradient(180deg, #fff1a8, var(--gold) 55%, var(--gold2));
+    box-shadow: 0 5px 0 #8a5200;
+  }
+  .homebtn:active { transform: translateY(3px); box-shadow: 0 2px 0 #8a5200; }
+
+  /* ---------- modal / toast / zoom ---------- */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(5,8,30,.72); display: none; align-items: center; justify-content: center;
+    z-index: 50; padding: 24px;
+  }
+  .modal-bg.show { display: flex; }
+  .modal {
+    width: min(100%, 360px); border-radius: 18px; padding: 22px 18px 18px; text-align: center;
+    background: linear-gradient(180deg, var(--panel2), var(--panel)); border: 2px solid var(--gold);
+    box-shadow: 0 10px 40px rgba(0,0,0,.6); animation: vin .2s forwards; opacity: 0; transform: scale(.9);
+  }
+  .modal p { margin: 0 0 18px; font-size: 17px; font-weight: 700; line-height: 1.6; }
+  .modal .btns { display: flex; gap: 12px; }
+  .modal .btns button { flex: 1; padding: 13px 0; border-radius: 12px; font-weight: 900; font-size: 17px; }
+  .btn-yes { background: linear-gradient(180deg, #ff6b7c, #d8233c); box-shadow: 0 4px 0 #7d1022; }
+  .btn-no  { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.35) !important; }
+  .btn-ok  { background: linear-gradient(180deg, #fff1a8, var(--gold) 55%, var(--gold2)); color: #3a2400 !important; box-shadow: 0 4px 0 #8a5200; }
+
+  .zoom {
+    position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.88); display: none;
+    align-items: center; justify-content: center; padding: 12px; cursor: zoom-out;
+  }
+  .zoom.show { display: flex; }
+  .zoom img { max-width: 100%; max-height: 100%; background: #fff; border-radius: 8px; }
+
+  @media (min-height: 760px) {
+    .qimg-wrap img { max-height: 34vh; }
+    .choice { min-height: 60px; }
+  }
+  @media (max-height: 680px) {
+    #quiz { gap: 7px; }
+    .qcard { padding: 10px 12px 12px; }
+    .qlabel { font-size: 12px; margin-bottom: 4px; }
+    .qtext { font-size: 15px; line-height: 1.5; }
+    .qimg-wrap { margin-top: 6px; }
+    .qimg-wrap img { max-height: 24vh; }
+    .qimg-wrap .zoomhint { display: none; }
+    .choices { gap: 6px; }
+    .choice { min-height: 44px; padding: 5px 10px 5px 6px; font-size: 14px; gap: 9px; }
+    .choice .key { width: 30px; height: 30px; font-size: 16px; border-radius: 8px; }
+    .mark { width: 76px; height: 76px; }
+    .quit { padding: 6px 22px; font-size: 13px; }
+    .counter { font-size: 17px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .beams::before, .beams::after, .logo svg.atom { animation: none; }
+  }
+</style>
+</head>
+<body>
+<div class="beams" aria-hidden="true"></div>
+
+<!-- ======================= オープニング画面 ======================= -->
+<section id="opening" class="screen active" aria-label="オープニング画面">
+  <header class="logo">
+    <svg class="atom" viewBox="0 0 200 200" aria-hidden="true">
+      <g fill="none" stroke="#7fd8ff" stroke-width="3">
+        <ellipse cx="100" cy="100" rx="92" ry="32"/>
+        <ellipse cx="100" cy="100" rx="92" ry="32" transform="rotate(60 100 100)"/>
+        <ellipse cx="100" cy="100" rx="92" ry="32" transform="rotate(-60 100 100)"/>
+      </g>
+      <circle cx="8" cy="100" r="5" fill="#7fd8ff"/>
+      <circle cx="146" cy="180" r="5" fill="#7fd8ff"/>
+      <circle cx="146" cy="20" r="5" fill="#7fd8ff"/>
+    </svg>
+    <div class="sub">高校物理</div>
+    <h1 class="main">原子分野</h1>
+    <div class="tag">80問チャレンジ</div>
+  </header>
+
+  <p class="stats" id="stats"></p>
+
+  <nav class="menu">
+    <button class="menu-btn" id="btnRandom">
+      <span class="ico">20</span>
+      <span><span class="lbl">ランダム20問</span><span class="desc" style="display:block">解いた回数が少ない問題から20問</span></span>
+    </button>
+    <button class="menu-btn" id="btnLow">
+      <span class="ico">▼</span>
+      <span><span class="lbl">低正答率問</span><span class="desc" style="display:block">正答率が低い問題から20問</span></span>
+      <span class="lock" aria-hidden="true">🔒</span>
+    </button>
+    <button class="menu-btn" id="btnAll">
+      <span class="ico">80</span>
+      <span><span class="lbl">全80問</span><span class="desc" style="display:block">すべての問題にチャレンジ</span></span>
+      <span class="lock" aria-hidden="true">🔒</span>
+      <span class="hold"></span>
+    </button>
+  </nav>
+</section>
+
+<!-- ======================= クイズ画面 ======================= -->
+<section id="quiz" class="screen" aria-label="クイズ画面">
+  <div class="topbar">
+    <div class="progress" role="progressbar" aria-valuemin="0"><div id="bar"></div></div>
+    <div class="counter" id="counter">01<span>/20</span></div>
+  </div>
+
+  <article class="qcard" id="qcard">
+    <div class="qinner">
+    <div class="qhead"><span class="qlabel" id="qlabel">Q.01</span><span class="verdict" id="verdict"></span></div>
+    <p class="qtext" id="qtext"></p>
+    <div class="qimg-wrap" id="qimgWrap" hidden>
+      <img id="qimg" alt="問題の図">
+      <span class="zoomhint">図をタップすると拡大します</span>
+    </div>
+    </div>
+  </article>
+
+  <div class="choices" id="choices"></div>
+
+  <button class="quit" id="btnQuit">途中で止める</button>
+</section>
+
+<!-- ======================= 結果画面 ======================= -->
+<section id="result" class="screen" aria-label="結果画面">
+  <div class="rtitle">RESULT</div>
+  <div class="rcard">
+    <h2>今のチャレンジの結果</h2>
+    <div class="rrow">
+      <div class="rnum" id="rNow">0<small>/20</small><span class="rcap">正答数</span></div>
+      <div class="rpct" id="rNowPct">0%<span class="rcap">正答率</span></div>
+    </div>
+  </div>
+  <div class="rcard">
+    <h2>これまでのチャレンジ結果</h2>
+    <div class="rrow">
+      <div class="rnum" id="rAll">0<small>/0</small><span class="rcap">正答数</span></div>
+      <div class="rpct" id="rAllPct">0%<span class="rcap">正答率</span></div>
+    </div>
+  </div>
+  <p class="rmsg" id="rMsg"></p>
+  <button class="homebtn" id="btnHome">オープニング画面に戻る</button>
+</section>
+
+<!-- ======================= モーダル類 ======================= -->
+<div class="modal-bg" id="quitModal" role="dialog" aria-modal="true">
+  <div class="modal">
+    <p>本当に途中で止めますか？</p>
+    <div class="btns">
+      <button class="btn-yes" id="quitYes">はい</button>
+      <button class="btn-no" id="quitNo">いいえ</button>
+    </div>
+  </div>
+</div>
+<div class="modal-bg" id="msgModal" role="alertdialog" aria-modal="true">
+  <div class="modal">
+    <p id="msgText"></p>
+    <div class="btns"><button class="btn-ok" id="msgOk">OK</button></div>
+  </div>
+</div>
+<div class="zoom" id="zoom"><img id="zoomImg" alt="拡大した図"></div>
+
+<script>
+/* =====================================================================
+   問題データ（questions.csv から生成。CSV を編集したら
+   `python3 embed_questions.py` を実行してこのブロックを更新してください）
+   ===================================================================== */
+const QUESTIONS = /*QUESTIONS_START*/[
+ {
+  "id": 1,
+  "text": "次の図のように、ガラス管内の気体を抜いて気圧を下げながら高い電圧を加えたときに起こる放電を何というか。",
+  "image": "fig01.png",
+  "answer": "真空放電",
+  "wrong": [
+   "火花放電",
+   "コロナ放電",
+   "アーク放電"
+  ]
+ },
+ {
+  "id": 2,
+  "text": "陰極線の本体である粒子は何か。",
+  "image": "",
+  "answer": "電子",
+  "wrong": [
+   "陽子",
+   "α粒子",
+   "光子"
+  ]
+ },
+ {
+  "id": 3,
+  "text": "次の図は陰極線の性質を調べる実験である。ⓑⓒのように電場や磁場で曲げられる向きから、陰極線についてわかることは何か。",
+  "image": "fig02.png",
+  "answer": "負の電荷をもつ",
+  "wrong": [
+   "正の電荷をもつ",
+   "電荷をもたない",
+   "波長の短い電磁波である"
+  ]
+ },
+ {
+  "id": 4,
+  "text": "粒子の質量 m に対する電気量の大きさ e の比 e/m を何というか。",
+  "image": "",
+  "answer": "比電荷",
+  "wrong": [
+   "電気素量",
+   "電荷密度",
+   "電子ボルト"
+  ]
+ },
+ {
+  "id": 5,
+  "text": "次の図のように、電場 E と磁束密度 B の磁場を加えたところ、電子は直進した。このときの電子の速さ v はどのように表されるか。",
+  "image": "fig03.png",
+  "answer": "E/B",
+  "wrong": [
+   "B/E",
+   "EB",
+   "E/B²"
+  ]
+ },
+ {
+  "id": 6,
+  "text": "次の図の装置を用いて、電気量の最小単位を求めた実験は何か。",
+  "image": "fig04.png",
+  "answer": "ミリカンの油滴実験",
+  "wrong": [
+   "J.J.トムソンの比電荷の測定",
+   "ラザフォードの散乱実験",
+   "フランク・ヘルツの実験"
+  ]
+ },
+ {
+  "id": 7,
+  "text": "電気素量 e の値として正しいものはどれか。",
+  "image": "",
+  "answer": "1.60×10⁻¹⁹ C",
+  "wrong": [
+   "1.76×10¹¹ C",
+   "9.11×10⁻³¹ C",
+   "6.63×10⁻³⁴ C"
+  ]
+ },
+ {
+  "id": 8,
+  "text": "光は粒子（光子）の流れであるとする「光量子仮説」を提唱した人物は誰か。",
+  "image": "",
+  "answer": "アインシュタイン",
+  "wrong": [
+   "プランク",
+   "ボーア",
+   "ド・ブロイ"
+  ]
+ },
+ {
+  "id": 9,
+  "text": "次の式は光子1個のエネルギーを表している。式中の h を何というか。",
+  "image": "fig34.png",
+  "answer": "プランク定数",
+  "wrong": [
+   "リュードベリ定数",
+   "ボルツマン定数",
+   "万有引力定数"
+  ]
+ },
+ {
+  "id": 10,
+  "text": "赤い光と青い光では、光子1個のエネルギーが大きいのはどちらか。",
+  "image": "",
+  "answer": "青い光（振動数が大きいため）",
+  "wrong": [
+   "赤い光（波長が長いため）",
+   "どちらも等しい",
+   "光の強さによって決まる"
+  ]
+ },
+ {
+  "id": 11,
+  "text": "次の図は、金属に当てる光の振動数と、飛び出す光電子の運動エネルギーの最大値 K₀ の関係である。グラフが横軸と交わる振動数 ν₀ を何というか。",
+  "image": "fig05.png",
+  "answer": "限界振動数",
+  "wrong": [
+   "固有振動数",
+   "共振振動数",
+   "基本振動数"
+  ]
+ },
+ {
+  "id": 12,
+  "text": "光電効果で、光の振動数を一定にしたまま光を強くすると、どうなるか。",
+  "image": "",
+  "answer": "光電子の数は増えるが、運動エネルギーの最大値は変わらない",
+  "wrong": [
+   "光電子の運動エネルギーの最大値が大きくなる",
+   "光電子の数も運動エネルギーの最大値も変わらない",
+   "光電子の数は減るが、運動エネルギーの最大値は大きくなる"
+  ]
+ },
+ {
+  "id": 13,
+  "text": "金属内の電子を金属の外に取り出すのに必要な仕事の最小値を何というか。",
+  "image": "",
+  "answer": "仕事関数",
+  "wrong": [
+   "結合エネルギー",
+   "電離エネルギー",
+   "阻止電圧"
+  ]
+ },
+ {
+  "id": 14,
+  "text": "次の式は光電効果を表す関係式である。式中の K₀ は何を表すか。",
+  "image": "fig38.png",
+  "answer": "光電子の運動エネルギーの最大値",
+  "wrong": [
+   "光子のエネルギー",
+   "仕事関数",
+   "限界振動数"
+  ]
+ },
+ {
+  "id": 15,
+  "text": "仕事関数 W の金属の限界振動数 ν₀ はどのように表されるか。h はプランク定数とする。",
+  "image": "",
+  "answer": "W/h",
+  "wrong": [
+   "hW",
+   "h/W",
+   "W−h"
+  ]
+ },
+ {
+  "id": 16,
+  "text": "次の図は光電管の陽極の電位と光電流の関係である。破線は、振動数を変えずに光を強くした場合である。このとき阻止電圧 V₀ はどうなるか。",
+  "image": "fig06.png",
+  "answer": "変わらない",
+  "wrong": [
+   "大きくなる",
+   "小さくなる",
+   "0になる"
+  ]
+ },
+ {
+  "id": 17,
+  "text": "阻止電圧 V₀ と光電子の運動エネルギーの最大値 K₀ の関係として正しいものはどれか。e は電気素量とする。",
+  "image": "",
+  "answer": "K₀ = eV₀",
+  "wrong": [
+   "K₀ = V₀/e",
+   "K₀ = e/V₀",
+   "K₀ = eV₀²"
+  ]
+ },
+ {
+  "id": 18,
+  "text": "仕事関数が大きい金属ほど、限界振動数はどうなるか。",
+  "image": "",
+  "answer": "大きい",
+  "wrong": [
+   "小さい",
+   "変わらない",
+   "0になる"
+  ]
+ },
+ {
+  "id": 19,
+  "text": "真空放電の研究中に、強い透過力をもつ放射線（X線）を発見した人物は誰か。",
+  "image": "",
+  "answer": "レントゲン",
+  "wrong": [
+   "ラウエ",
+   "ブラッグ",
+   "コンプトン"
+  ]
+ },
+ {
+  "id": 20,
+  "text": "X線の性質として正しいものはどれか。",
+  "image": "",
+  "answer": "電場や磁場によって曲げられずに直進する",
+  "wrong": [
+   "負の電荷をもつ粒子の流れである",
+   "可視光線よりも波長が長い電磁波である",
+   "物質を透過する力がきわめて弱い"
+  ]
+ },
+ {
+  "id": 21,
+  "text": "次の図は何を表しているか。",
+  "image": "sample01.png",
+  "answer": "Ｘ線の発生",
+  "wrong": [
+   "コンプトン効果",
+   "光電効果",
+   "電気素量の測定"
+  ]
+ },
+ {
+  "id": 22,
+  "text": "次の図はモリブデンのX線スペクトルである。X線管の加速電圧 V を大きくすると、連続X線の最短波長はどうなるか。",
+  "image": "fig07.png",
+  "answer": "短くなる",
+  "wrong": [
+   "長くなる",
+   "変わらない",
+   "固有X線と同じ波長になる"
+  ]
+ },
+ {
+  "id": 23,
+  "text": "X線管で発生する固有X線（特性X線）の波長は、何によって決まるか。",
+  "image": "",
+  "answer": "ターゲット（陽極）の材質",
+  "wrong": [
+   "電子の加速電圧",
+   "フィラメントの温度",
+   "X線管の大きさ"
+  ]
+ },
+ {
+  "id": 24,
+  "text": "X線管の加速電圧を V としたとき、連続X線の最短波長 λ₀ はどのように表されるか。h はプランク定数、c は光の速さ、e は電気素量とする。",
+  "image": "",
+  "answer": "λ₀ = hc/(eV)",
+  "wrong": [
+   "λ₀ = eV/(hc)",
+   "λ₀ = hV/(ec)",
+   "λ₀ = ec/(hV)"
+  ]
+ },
+ {
+  "id": 25,
+  "text": "結晶に細くしぼったX線を当てたところ、次の図のような多数の斑点からなる模様が得られた。この斑点を何というか。",
+  "image": "fig08.png",
+  "answer": "ラウエ斑点",
+  "wrong": [
+   "ニュートンリング",
+   "線スペクトル",
+   "霧箱の飛跡"
+  ]
+ },
+ {
+  "id": 26,
+  "text": "次の図のように、間隔 d の平行な原子の面にX線が角 θ で入射する。隣りあう2つの面で反射されたX線の道のりの差はいくらか。",
+  "image": "fig09.png",
+  "answer": "2d sinθ",
+  "wrong": [
+   "d sinθ",
+   "2d cosθ",
+   "d cosθ"
+  ]
+ },
+ {
+  "id": 27,
+  "text": "次の式（n = 1，2，3，…）を何というか。",
+  "image": "fig37.png",
+  "answer": "ブラッグの条件",
+  "wrong": [
+   "ボーアの量子条件",
+   "ド・ブロイの関係式",
+   "コンプトンの式"
+  ]
+ },
+ {
+  "id": 28,
+  "text": "次の図は、物質に当てたX線（入射X線）と、散乱角 θ の方向に散乱されたX線のスペクトルである。もとの波長より長い波長 λ′ のX線が含まれる現象を何というか。",
+  "image": "fig10.png",
+  "answer": "コンプトン効果",
+  "wrong": [
+   "光電効果",
+   "X線回折",
+   "真空放電"
+  ]
+ },
+ {
+  "id": 29,
+  "text": "次の図は、X線光子と電子の衝突を考えたものである。この衝突の前後で保存されるとして考えた量はどれか。",
+  "image": "fig11.png",
+  "answer": "エネルギーと運動量",
+  "wrong": [
+   "エネルギーのみ",
+   "運動量のみ",
+   "質量と電気量"
+  ]
+ },
+ {
+  "id": 30,
+  "text": "コンプトン効果で、散乱角 θ が大きいほど、入射X線と散乱X線の波長の差 λ′−λ はどうなるか。",
+  "image": "",
+  "answer": "大きくなる",
+  "wrong": [
+   "小さくなる",
+   "変わらない",
+   "0になる"
+  ]
+ },
+ {
+  "id": 31,
+  "text": "波長 λ の光子がもつ運動量の大きさはどのように表されるか。h はプランク定数とする。",
+  "image": "",
+  "answer": "h/λ",
+  "wrong": [
+   "hλ",
+   "λ/h",
+   "hc/λ"
+  ]
+ },
+ {
+  "id": 32,
+  "text": "次の式で表される、運動量をもつ粒子の波としての波長を何というか。",
+  "image": "fig35.png",
+  "answer": "ド・ブロイ波長",
+  "wrong": [
+   "限界波長",
+   "最短波長",
+   "コンプトン波長"
+  ]
+ },
+ {
+  "id": 33,
+  "text": "電子の運動量が大きいほど、電子波の波長はどうなるか。",
+  "image": "",
+  "answer": "短くなる",
+  "wrong": [
+   "長くなる",
+   "変わらない",
+   "0になる"
+  ]
+ },
+ {
+  "id": 34,
+  "text": "結晶に電子線を当てて回折の模様を得ることに成功し、物質波の実在を示した日本人物理学者は誰か。",
+  "image": "",
+  "answer": "菊池正士",
+  "wrong": [
+   "湯川秀樹",
+   "長岡半太郎",
+   "朝永振一郎"
+  ]
+ },
+ {
+  "id": 35,
+  "text": "次の図は電子線の干渉実験の結果である。電子は1点ずつ観測されるが、数が増えると縞模様が現れる。この結果が示していることは何か。",
+  "image": "fig12.png",
+  "answer": "電子の粒子と波動の二重性",
+  "wrong": [
+   "電子の電気量が一定であること",
+   "電子の質量がきわめて小さいこと",
+   "光が粒子性をもつこと"
+  ]
+ },
+ {
+  "id": 36,
+  "text": "電子顕微鏡が、光学顕微鏡よりも高い分解能を得られる理由は何か。",
+  "image": "",
+  "answer": "電子線の波長が光の波長よりも短いから",
+  "wrong": [
+   "電子線の波長が光の波長よりも長いから",
+   "電子が電荷をもたないから",
+   "電子が光よりも速く進むから"
+  ]
+ },
+ {
+  "id": 37,
+  "text": "次の図は、電子の位置と運動量（波長）の不確定の度合いの関係を示したものである。この図が表している原理を何というか。",
+  "image": "fig13.png",
+  "answer": "不確定性原理",
+  "wrong": [
+   "相対性原理",
+   "重ね合わせの原理",
+   "ホイヘンスの原理"
+  ]
+ },
+ {
+  "id": 38,
+  "text": "次の図は、いろいろな原子模型である。ⓐの「一様に正に帯電した球の中を電子が回っている」という原子模型を提唱した人物は誰か。",
+  "image": "fig14.png",
+  "answer": "J.J.トムソン",
+  "wrong": [
+   "長岡半太郎",
+   "ラザフォード",
+   "ボーア"
+  ]
+ },
+ {
+  "id": 39,
+  "text": "次の図のように、α粒子を薄い金箔に当てる実験の結果をもとに、原子の中心に正電荷が集中した原子核があるという原子模型を提唱した人物は誰か。",
+  "image": "fig15.png",
+  "answer": "ラザフォード",
+  "wrong": [
+   "J.J.トムソン",
+   "長岡半太郎",
+   "ミリカン"
+  ]
+ },
+ {
+  "id": 40,
+  "text": "次の図のⓐのように、波長が広い範囲で連続的に分布したスペクトルを何というか。",
+  "image": "fig16.png",
+  "answer": "連続スペクトル",
+  "wrong": [
+   "線スペクトル",
+   "吸収スペクトル",
+   "X線スペクトル"
+  ]
+ },
+ {
+  "id": 41,
+  "text": "次の図は水素原子のスペクトルである。最も波長が短い紫外線の領域にあるスペクトル系列はどれか。",
+  "image": "fig17.png",
+  "answer": "ライマン系列",
+  "wrong": [
+   "バルマー系列",
+   "パッシェン系列",
+   "ブラケット系列"
+  ]
+ },
+ {
+  "id": 42,
+  "text": "次の式は水素原子のスペクトルの波長を表している。式中の R を何というか。",
+  "image": "fig18.png",
+  "answer": "リュードベリ定数",
+  "wrong": [
+   "プランク定数",
+   "ボルツマン定数",
+   "クーロンの法則の比例定数"
+  ]
+ },
+ {
+  "id": 43,
+  "text": "ボーアの水素原子モデルにおいて、電子が量子数3から2に移るときに放出される光の種類は何か。",
+  "image": "",
+  "answer": "可視光線",
+  "wrong": [
+   "紫外線",
+   "赤外線",
+   "Ｘ線"
+  ]
+ },
+ {
+  "id": 44,
+  "text": "ボーアが理論をつくるきっかけとなった、ラザフォードの原子模型の難点は何か。",
+  "image": "",
+  "answer": "回転する電子が電磁波を放射してエネルギーを失い、原子が安定に存在できないこと",
+  "wrong": [
+   "原子核の正電荷の大きさを説明できないこと",
+   "電子の質量を求めることができないこと",
+   "α粒子の多くが金箔を素通りすることを説明できないこと"
+  ]
+ },
+ {
+  "id": 45,
+  "text": "次の図のように、電子の軌道の1周の長さが電子波の波長の整数倍になるときに定常状態になる、という条件を何というか。",
+  "image": "fig19.png",
+  "answer": "量子条件",
+  "wrong": [
+   "振動数条件",
+   "ブラッグの条件",
+   "共鳴条件"
+  ]
+ },
+ {
+  "id": 46,
+  "text": "次の式はボーアの量子条件を表している。式中の n を何というか。",
+  "image": "fig20.png",
+  "answer": "量子数",
+  "wrong": [
+   "質量数",
+   "原子番号",
+   "波数"
+  ]
+ },
+ {
+  "id": 47,
+  "text": "電子がエネルギー準位 E から、それより低いエネルギー準位 E′ に移るとき、放出される光子の振動数 ν はどのように表されるか。h はプランク定数とする。",
+  "image": "",
+  "answer": "(E−E′)/h",
+  "wrong": [
+   "h(E−E′)",
+   "(E+E′)/h",
+   "h/(E−E′)"
+  ]
+ },
+ {
+  "id": 48,
+  "text": "次の式はボーアの理論による水素原子の軌道半径とエネルギー準位である。n = 1 のエネルギーが最も低い状態を何というか。",
+  "image": "fig21.png",
+  "answer": "基底状態",
+  "wrong": [
+   "励起状態",
+   "電離状態",
+   "臨界状態"
+  ]
+ },
+ {
+  "id": 49,
+  "text": "基底状態の水素原子をイオン化するのに必要なエネルギー（電離エネルギー）はいくらか。",
+  "image": "",
+  "answer": "13.6 eV",
+  "wrong": [
+   "4.9 eV",
+   "3.4 eV",
+   "1.5 eV"
+  ]
+ },
+ {
+  "id": 50,
+  "text": "次の図は水素原子のエネルギー準位とスペクトル系列である。電子が外側の軌道から n = 3 の軌道へ移るときに放射されるスペクトル系列はどれか。",
+  "image": "fig22.png",
+  "answer": "パッシェン系列",
+  "wrong": [
+   "バルマー系列",
+   "ライマン系列",
+   "ブラケット系列"
+  ]
+ },
+ {
+  "id": 51,
+  "text": "次の図は、低圧の水銀ガスの中で加速した電子の数を調べ、原子にとびとびのエネルギー準位があることを裏づけた実験である。この実験を何というか。",
+  "image": "fig23.png",
+  "answer": "フランク・ヘルツの実験",
+  "wrong": [
+   "ミリカンの実験",
+   "ガイガー・マースデンの実験",
+   "デビッソン・ガーマーの実験"
+  ]
+ },
+ {
+  "id": 52,
+  "text": "原子核を構成する陽子と中性子をまとめて何というか。",
+  "image": "",
+  "answer": "核子",
+  "wrong": [
+   "素粒子",
+   "同位体",
+   "クォーク"
+  ]
+ },
+ {
+  "id": 53,
+  "text": "陽子の数が同じで、中性子の数が異なる原子どうしを互いに何というか。",
+  "image": "",
+  "answer": "同位体（アイソトープ）",
+  "wrong": [
+   "同素体",
+   "異性体",
+   "同族元素"
+  ]
+ },
+ {
+  "id": 54,
+  "text": "原子番号6、質量数13の炭素原子（¹³C）の原子核に含まれる中性子の数はいくつか。",
+  "image": "",
+  "answer": "7個",
+  "wrong": [
+   "6個",
+   "13個",
+   "19個"
+  ]
+ },
+ {
+  "id": 55,
+  "text": "原子核の中で、陽子や中性子どうしを結びつけている、静電気力よりはるかに強い力を何というか。",
+  "image": "",
+  "answer": "核力",
+  "wrong": [
+   "静電気力",
+   "万有引力",
+   "ローレンツ力"
+  ]
+ },
+ {
+  "id": 56,
+  "text": "次の図のように、放射性物質から出る放射線に磁場を加えた。磁場で曲げられずに直進する放射線の本体は何か。",
+  "image": "fig24.png",
+  "answer": "波長の短い電磁波",
+  "wrong": [
+   "ヘリウム原子核",
+   "電子",
+   "陽子"
+  ]
+ },
+ {
+  "id": 57,
+  "text": "α線・β線・γ線のうち、電離作用が最も強いものはどれか。",
+  "image": "",
+  "answer": "α線",
+  "wrong": [
+   "β線",
+   "γ線",
+   "すべて等しい"
+  ]
+ },
+ {
+  "id": 58,
+  "text": "次の図のように、原子核中の中性子が陽子に変わり、電子が飛び出す崩壊を何というか。",
+  "image": "fig25.png",
+  "answer": "β崩壊",
+  "wrong": [
+   "α崩壊",
+   "γ崩壊",
+   "核分裂"
+  ]
+ },
+ {
+  "id": 59,
+  "text": "α崩壊が起こると、原子核はどのように変化するか。",
+  "image": "",
+  "answer": "質量数が4、原子番号が2減少する",
+  "wrong": [
+   "質量数が4減少し、原子番号は変わらない",
+   "質量数は変わらず、原子番号が1増加する",
+   "質量数が2、原子番号が4減少する"
+  ]
+ },
+ {
+  "id": 60,
+  "text": "次の図はウラン系列の崩壊のようすである。この系列が最終的に行き着く安定な原子核はどれか。",
+  "image": "fig26.png",
+  "answer": "鉛（²⁰⁶Pb）",
+  "wrong": [
+   "水銀（²⁰⁶Hg）",
+   "ラドン（²²²Rn）",
+   "ラジウム（²²⁶Ra）"
+  ]
+ },
+ {
+  "id": 61,
+  "text": "ウラン²³⁵U（原子番号92）が、α崩壊を7回、β崩壊を4回行って安定な原子核になった。この原子核の原子番号と質量数はいくらか。",
+  "image": "",
+  "answer": "原子番号82、質量数207",
+  "wrong": [
+   "原子番号78、質量数207",
+   "原子番号82、質量数235",
+   "原子番号86、質量数207"
+  ]
+ },
+ {
+  "id": 62,
+  "text": "次の図は、放射性原子核 ²²⁶Ra の残留率と時間の関係である。時間 4T が経過したときの残留率はいくらか。",
+  "image": "fig27.png",
+  "answer": "1/16",
+  "wrong": [
+   "1/8",
+   "1/4",
+   "1/32"
+  ]
+ },
+ {
+  "id": 63,
+  "text": "次の式は放射性原子核の残留率を表している。式中の T を何というか。",
+  "image": "fig28.png",
+  "answer": "半減期",
+  "wrong": [
+   "周期",
+   "経過時間",
+   "平均寿命"
+  ]
+ },
+ {
+  "id": 64,
+  "text": "半減期が8日の放射性原子核がある。24日後に崩壊せずに残っている原子核の数は、最初の何倍か。",
+  "image": "",
+  "answer": "1/8倍",
+  "wrong": [
+   "1/3倍",
+   "1/6倍",
+   "1/24倍"
+  ]
+ },
+ {
+  "id": 65,
+  "text": "放射能の強さを表す単位はどれか。",
+  "image": "",
+  "answer": "ベクレル（Bq）",
+  "wrong": [
+   "グレイ（Gy）",
+   "シーベルト（Sv）",
+   "電子ボルト（eV）"
+  ]
+ },
+ {
+  "id": 66,
+  "text": "次の反応式は何を表しているか。",
+  "image": "sample02.png",
+  "answer": "核反応",
+  "wrong": [
+   "核分裂",
+   "核融合",
+   "核崩壊"
+  ]
+ },
+ {
+  "id": 67,
+  "text": "核反応の前後で、一定に保たれるものはどれか。",
+  "image": "",
+  "answer": "質量数の和と電気量の和",
+  "wrong": [
+   "原子核の質量の和",
+   "中性子の数の和",
+   "原子核の種類"
+  ]
+ },
+ {
+  "id": 68,
+  "text": "原子核の質量が、それを構成する陽子と中性子の質量の和よりも小さくなる、その差を何というか。",
+  "image": "",
+  "answer": "質量欠損",
+  "wrong": [
+   "結合エネルギー",
+   "原子量",
+   "統一原子質量単位"
+  ]
+ },
+ {
+  "id": 69,
+  "text": "次の式で表される、アインシュタインの相対性理論から導かれる関係を何というか。",
+  "image": "fig36.png",
+  "answer": "質量とエネルギーの等価性",
+  "wrong": [
+   "運動エネルギーと仕事の関係",
+   "光量子仮説",
+   "エネルギー準位の量子化"
+  ]
+ },
+ {
+  "id": 70,
+  "text": "次の図は核子1個当たりの結合エネルギーと質量数の関係である。核子1個当たりの結合エネルギーが最大となるのは、どの元素のあたりか。",
+  "image": "fig29.png",
+  "answer": "鉄（Fe）",
+  "wrong": [
+   "ウラン（U）",
+   "ヘリウム（He）",
+   "鉛（Pb）"
+  ]
+ },
+ {
+  "id": 71,
+  "text": "次の反応式は何を表しているか。",
+  "image": "fig30.png",
+  "answer": "核分裂",
+  "wrong": [
+   "核融合",
+   "α崩壊",
+   "β崩壊"
+  ]
+ },
+ {
+  "id": 72,
+  "text": "ウランに中性子を照射すると、ウランのほぼ半分の質量をもつバリウムなどが生じることを発見した人物は誰か。",
+  "image": "",
+  "answer": "ハーンとシュトラスマン",
+  "wrong": [
+   "ジョリオ・キュリー夫妻",
+   "チャドウィック",
+   "ラザフォード"
+  ]
+ },
+ {
+  "id": 73,
+  "text": "次の図のように、核分裂で出た中性子が別のウラン原子核に衝突し、次々に核分裂が起こることを何というか。",
+  "image": "fig31.png",
+  "answer": "連鎖反応",
+  "wrong": [
+   "対生成",
+   "崩壊系列",
+   "核融合"
+  ]
+ },
+ {
+  "id": 74,
+  "text": "原子炉で、核分裂で出た速い中性子を遅くして、次の核分裂を起こしやすくするために用いられるものは何か。",
+  "image": "",
+  "answer": "減速材",
+  "wrong": [
+   "制御棒",
+   "核燃料",
+   "格納容器"
+  ]
+ },
+ {
+  "id": 75,
+  "text": "次の反応式は、太陽の中心部で起こっている反応をまとめたものである。この反応を何というか。",
+  "image": "fig32.png",
+  "answer": "核融合",
+  "wrong": [
+   "核分裂",
+   "α崩壊",
+   "対消滅"
+  ]
+ },
+ {
+  "id": 76,
+  "text": "電子と質量が等しく、電気量の符号が電子と逆の粒子を何というか。",
+  "image": "",
+  "answer": "陽電子",
+  "wrong": [
+   "陽子",
+   "中性子",
+   "ニュートリノ"
+  ]
+ },
+ {
+  "id": 77,
+  "text": "π中間子の存在を予言し、日本人として初めてノーベル賞を受賞した物理学者は誰か。",
+  "image": "",
+  "answer": "湯川秀樹",
+  "wrong": [
+   "朝永振一郎",
+   "小林誠",
+   "梶田隆章"
+  ]
+ },
+ {
+  "id": 78,
+  "text": "次の図は、陽子をクォーク模型で表したものである。陽子を構成するクォークの組み合わせはどれか。",
+  "image": "fig33.png",
+  "answer": "アップクォーク2個とダウンクォーク1個",
+  "wrong": [
+   "アップクォーク1個とダウンクォーク2個",
+   "アップクォーク3個",
+   "ダウンクォーク3個"
+  ]
+ },
+ {
+  "id": 79,
+  "text": "電子やニュートリノなど、強い力がはたらかない粒子のグループを何というか。",
+  "image": "",
+  "answer": "レプトン",
+  "wrong": [
+   "ハドロン",
+   "バリオン",
+   "中間子"
+  ]
+ },
+ {
+  "id": 80,
+  "text": "「CP対称性の破れ」の理論を研究し、クォークが6種類あることを予言した日本人物理学者の組み合わせはどれか。",
+  "image": "",
+  "answer": "小林誠と益川敏英",
+  "wrong": [
+   "湯川秀樹と朝永振一郎",
+   "梶田隆章と小柴昌俊",
+   "森田浩介と菊池正士"
+  ]
+ }
+]/*QUESTIONS_END*/;
+
+const IMAGE_DIR = 'images/';
+const STORE_KEY = 'atomic80.records.v1';
+const QUIZ_SIZE = 20;
+const CORRECT_MS = 3000;
+const WRONG_MS = 5000;
+const ADMIN_HOLD_MS = 10000;
+
+/* ---------------- 回答記録 ----------------
+   records[id] = { n: 解いた回数, c: 正答した回数, last: 最後に解いたときに正答したか } */
+let records = {};
+function loadRecords() {
+  try { records = JSON.parse(localStorage.getItem(STORE_KEY)) || {}; }
+  catch (e) { records = {}; }
+}
+function saveRecords() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(records)); } catch (e) { /* storage full / private mode */ }
+}
+function recordAnswer(id, ok) {
+  const r = records[id] || { n: 0, c: 0, last: false };
+  r.n += 1; if (ok) r.c += 1; r.last = ok;
+  records[id] = r;
+  saveRecords();
+}
+const attempts = q => (records[q.id] ? records[q.id].n : 0);
+const rate = q => { const r = records[q.id]; return r && r.n ? r.c / r.n : 0; };
+const answeredCount = () => QUESTIONS.filter(q => attempts(q) > 0).length;
+const allAnswered = () => answeredCount() === QUESTIONS.length;
+function cumulative() {
+  let solved = 0, ok = 0;
+  for (const q of QUESTIONS) {
+    const r = records[q.id];
+    if (r && r.n) { solved++; if (r.last) ok++; }
+  }
+  return { solved, ok };
+}
+
+/* ---------------- 出題 ---------------- */
+function shuffle(a) {
+  a = a.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+// ランダム20問: 解いた回数が少ない問題を優先（同数ならランダム）→ 出題順もランダム
+function pickRandom() {
+  const pool = shuffle(QUESTIONS).sort((a, b) => attempts(a) - attempts(b));
+  return shuffle(pool.slice(0, QUIZ_SIZE));
+}
+// 低正答率問: 正答率が低い問題を優先。同率なら「最後に誤答」→ 解いた回数が多い順 → ランダム
+function pickLow() {
+  const pool = shuffle(QUESTIONS).sort((a, b) =>
+    (rate(a) - rate(b)) ||
+    ((records[a.id] && records[a.id].last ? 1 : 0) - (records[b.id] && records[b.id].last ? 1 : 0)) ||
+    (attempts(b) - attempts(a)));
+  return shuffle(pool.slice(0, QUIZ_SIZE));
+}
+function pickAll() { return shuffle(QUESTIONS); }
+
+/* ---------------- 画面遷移 ---------------- */
+const $ = id => document.getElementById(id);
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
+}
+
+/* ---------------- オープニング ---------------- */
+function renderOpening() {
+  const n = answeredCount();
+  const unlocked = n === QUESTIONS.length;
+  $('stats').innerHTML = unlocked
+    ? `全 <b>${QUESTIONS.length}</b> 問 クリア済み！ すべてのメニューに挑戦できます`
+    : `解いた問題 <b>${n}</b> / ${QUESTIONS.length} 問`;
+  $('btnLow').classList.toggle('locked', !unlocked);
+  $('btnAll').classList.toggle('locked', !unlocked);
+  show('opening');
+}
+function showMessage(text) {
+  $('msgText').textContent = text;
+  $('msgModal').classList.add('show');
+}
+$('msgOk').addEventListener('click', () => $('msgModal').classList.remove('show'));
+const LOCK_MSG = 'すべての問題を解き終えてからチャレンジできます';
+
+$('btnRandom').addEventListener('click', () => startQuiz(pickRandom()));
+$('btnLow').addEventListener('click', () => {
+  if (!allAnswered()) return showMessage(LOCK_MSG);
+  startQuiz(pickLow());
+});
+
+// 全80問: 通常タップ + 管理者モード（10秒長押しで全80問を出題）
+(() => {
+  const btn = $('btnAll'), hold = btn.querySelector('.hold');
+  let timer = null, start = 0, raf = 0, fired = false, pressing = false;
+  const tick = () => {
+    const t = Date.now() - start;
+    // 2秒を過ぎてから控えめに進捗を表示
+    hold.style.width = t > 2000 ? Math.min(100, (t - 2000) / (ADMIN_HOLD_MS - 2000) * 100) + '%' : '0';
+    if (pressing) raf = requestAnimationFrame(tick);
+  };
+  const reset = () => {
+    pressing = false; clearTimeout(timer); timer = null; cancelAnimationFrame(raf); hold.style.width = '0';
+  };
+  btn.addEventListener('pointerdown', e => {
+    if (e.button !== undefined && e.button !== 0) return;
+    pressing = true; fired = false; start = Date.now();
+    try { btn.setPointerCapture(e.pointerId); } catch (_) {}
+    timer = setTimeout(() => { fired = true; reset(); startQuiz(pickAll()); }, ADMIN_HOLD_MS);
+    raf = requestAnimationFrame(tick);
+  });
+  btn.addEventListener('pointerup', () => {
+    if (!pressing) return;
+    reset();
+    if (fired) return;
+    if (!allAnswered()) return showMessage(LOCK_MSG);
+    startQuiz(pickAll());
+  });
+  btn.addEventListener('pointercancel', reset);
+  btn.addEventListener('contextmenu', e => e.preventDefault());
+  // キーボード操作（Enter/Space）
+  btn.addEventListener('click', e => {
+    if (e.detail !== 0) return;
+    if (!allAnswered()) return showMessage(LOCK_MSG);
+    startQuiz(pickAll());
+  });
+})();
+
+/* ---------------- クイズ ---------------- */
+const quiz = { list: [], idx: 0, score: 0, busy: false, advanceTimer: null, pendingAdvance: false };
+const pad2 = n => String(n).padStart(2, '0');
+
+function startQuiz(list) {
+  quiz.list = list; quiz.idx = 0; quiz.score = 0;
+  show('quiz');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = quiz.list[quiz.idx];
+  const total = quiz.list.length;
+  quiz.busy = false; quiz.pendingAdvance = false;
+
+  $('bar').style.width = (quiz.idx / total * 100) + '%';
+  $('counter').innerHTML = `${pad2(quiz.idx + 1)}<span>/${pad2(total)}</span>`;
+  $('qlabel').textContent = 'Q.' + pad2(quiz.idx + 1);
+  const v = $('verdict'); v.className = 'verdict'; v.textContent = '';
+  $('qtext').textContent = q.text;
+
+  const wrap = $('qimgWrap'), img = $('qimg');
+  if (q.image) { img.src = IMAGE_DIR + q.image; wrap.hidden = false; }
+  else { img.removeAttribute('src'); wrap.hidden = true; }
+  $('qcard').scrollTop = 0;
+
+  const opts = shuffle([
+    { t: q.answer, ok: true },
+    ...q.wrong.map(t => ({ t, ok: false })),
+  ]);
+  const box = $('choices'); box.innerHTML = '';
+  opts.forEach((o, i) => {
+    const b = document.createElement('button');
+    b.className = 'choice';
+    b.dataset.ok = o.ok ? '1' : '0';
+    b.innerHTML = `<span class="key">${'ABCD'[i]}</span><span class="ctext"></span>`;
+    b.querySelector('.ctext').textContent = o.t;
+    b.addEventListener('click', () => answer(b, o.ok));
+    box.appendChild(b);
+  });
+
+  // 次の問題の図を先読み
+  const next = quiz.list[quiz.idx + 1];
+  if (next && next.image) { const p = new Image(); p.src = IMAGE_DIR + next.image; }
+}
+
+const SVG_OK = '<svg class="mark ok" viewBox="0 0 100 100"><circle cx="50" cy="50" r="37"/></svg>';
+const SVG_NG = '<svg class="mark ng" viewBox="0 0 100 100"><path d="M18 18 L82 82"/><path d="M82 18 L18 82"/></svg>';
+
+function answer(btn, ok) {
+  if (quiz.busy) return;
+  quiz.busy = true;
+  const q = quiz.list[quiz.idx];
+  recordAnswer(q.id, ok);
+  if (ok) quiz.score++;
+
+  const all = [...document.querySelectorAll('.choice')];
+  all.forEach(b => { b.disabled = true; if (b !== btn) b.classList.add('dim'); });
+  btn.classList.add('picked');
+  btn.insertAdjacentHTML('beforeend', ok ? SVG_OK : SVG_NG);
+
+  const v = $('verdict');
+  v.textContent = ok ? '正解！' : '不正解';
+  v.className = 'verdict show ' + (ok ? 'ok' : 'ng');
+
+  if (!ok) {
+    const right = all.find(b => b.dataset.ok === '1');
+    setTimeout(() => { right.classList.remove('dim'); right.classList.add('answer'); }, 450);
+  }
+  $('bar').style.width = ((quiz.idx + 1) / quiz.list.length * 100) + '%';
+
+  quiz.advanceTimer = setTimeout(advance, ok ? CORRECT_MS : WRONG_MS);
+}
+
+function advance() {
+  quiz.advanceTimer = null;
+  // 「途中で止める」確認中は待機し、「いいえ」で進む
+  if ($('quitModal').classList.contains('show')) { quiz.pendingAdvance = true; return; }
+  quiz.idx++;
+  if (quiz.idx >= quiz.list.length) showResult();
+  else renderQuestion();
+}
+
+$('btnQuit').addEventListener('click', () => $('quitModal').classList.add('show'));
+$('quitNo').addEventListener('click', () => {
+  $('quitModal').classList.remove('show');
+  if (quiz.pendingAdvance) { quiz.pendingAdvance = false; advance(); }
+});
+$('quitYes').addEventListener('click', () => {
+  $('quitModal').classList.remove('show');
+  clearTimeout(quiz.advanceTimer); quiz.advanceTimer = null; quiz.pendingAdvance = false;
+  renderOpening();
+});
+
+// 図の拡大表示
+$('qimg').addEventListener('click', () => { $('zoomImg').src = $('qimg').src; $('zoom').classList.add('show'); });
+$('zoom').addEventListener('click', () => $('zoom').classList.remove('show'));
+
+/* ---------------- 結果 ---------------- */
+const pct = (a, b) => (b ? Math.round(a / b * 100) : 0);
+function showResult() {
+  const total = quiz.list.length, s = quiz.score;
+  $('rNow').innerHTML = `${s}<small>/${total}</small><span class="rcap">正答数</span>`;
+  $('rNowPct').innerHTML = `${pct(s, total)}%<span class="rcap">正答率</span>`;
+  const c = cumulative();
+  $('rAll').innerHTML = `${c.ok}<small>/${c.solved}</small><span class="rcap">正答数</span>`;
+  $('rAllPct').innerHTML = `${pct(c.ok, c.solved)}%<span class="rcap">正答率</span>`;
+  const p = pct(s, total);
+  $('rMsg').textContent =
+    p === 100 ? 'パーフェクト！ すばらしい！' :
+    p >= 80 ? 'よくできました！ この調子！' :
+    p >= 50 ? 'あと一歩！ 教科書を見直してもう一度！' :
+    'まちがえた問題を復習して再チャレンジしよう！';
+  if (!allAnswered() && c.solved < QUESTIONS.length) {
+    $('rMsg').textContent += `（未挑戦 ${QUESTIONS.length - c.solved} 問）`;
+  }
+  show('result');
+}
+$('btnHome').addEventListener('click', renderOpening);
+
+/* ---------------- 起動 ---------------- */
+loadRecords();
+renderOpening();
+</script>
+</body>
+</html>
