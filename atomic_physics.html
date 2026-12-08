@@ -277,7 +277,9 @@
   .rnum small { font-size: .5em; color: var(--muted); }
   .rpct { font-size: clamp(26px, 8vw, 34px); font-weight: 900; color: var(--gold); font-variant-numeric: tabular-nums; }
   .rcap { display: block; font-size: 12px; color: var(--muted); font-weight: 400; }
-  .rmsg { text-align: center; font-size: 15px; font-weight: 700; min-height: 1.5em; }
+  .rfoot { margin-top: -6px; }
+  .rnote { margin: 0; text-align: center; font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .rmsg { margin: 1.5em 0 0; text-align: center; font-size: 15px; font-weight: 700; min-height: 1.5em; white-space: pre-line; }
   .homebtn {
     margin-top: 6px; padding: 16px; border-radius: 16px; font-size: 18px; font-weight: 900; letter-spacing: .05em;
     color: #3a2400; background: linear-gradient(180deg, #fff1a8, var(--gold) 55%, var(--gold2));
@@ -416,7 +418,10 @@
       <div class="rpct" id="rAllPct">0%<span class="rcap">正答率</span></div>
     </div>
   </div>
-  <p class="rmsg" id="rMsg"></p>
+  <div class="rfoot">
+    <p class="rnote">※ 間違えた問題でも次に正解すれば、正答数としてカウントします</p>
+    <p class="rmsg" id="rMsg"></p>
+  </div>
   <button class="homebtn" id="btnHome">オープニング画面に戻る</button>
 </section>
 
@@ -1597,7 +1602,7 @@ function showResult() {
     p >= 50 ? 'あと一歩！ 教科書を見直してもう一度！' :
     'まちがえた問題を復習して再チャレンジしよう！';
   if (!allAnswered() && c.solved < QUESTIONS.length) {
-    $('rMsg').textContent += `（未挑戦 ${QUESTIONS.length - c.solved} 問）`;
+    $('rMsg').textContent += `\n（未挑戦 ${QUESTIONS.length - c.solved} 問）`;
   }
   show('result');
 }
